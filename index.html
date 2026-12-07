@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="th" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>รายงานผลการปฏิบัติหน้าที่เวรประจำวัน | Real-Time Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="topbar">
+      <div class="topbar-brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+            <path d="m9 12 2 2 4-4" />
+          </svg>
+        </div>
+        <div class="brand-text">
+          <div class="brand-title-row">
+            <h1>รายงานผลการปฏิบัติหน้าที่เวรประจำวัน</h1>
+            <span class="range-badge" title="ช่วงเซลล์ที่เชื่อมต่อจาก Google Sheets">I103:L126</span>
+          </div>
+          <p class="brand-subtitle">
+            ภาคเรียนที่ 2 ปีการศึกษา 2569 • อัปเดตข้อมูลแบบเรียลไทม์จาก Google Sheets
+          </p>
+        </div>
+      </div>
+
+      <div class="topbar-controls">
+        <div class="live-status" id="liveStatus" role="status" aria-live="polite">
+          <span class="live-dot" id="liveDot"></span>
+          <div class="live-meta">
+            <span class="live-label" id="liveLabel">กำลังเชื่อมต่อ...</span>
+            <span class="live-time" id="liveTime">อัปเดตล่าสุด --:--:--</span>
+          </div>
+        </div>
+
+        <div class="control-group">
+          <label class="select-wrap" title="ตั้งค่ารอบการดึงข้อมูลอัตโนมัติ">
+            <svg class="ctrl-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="10" />
+              <polyline points="12 6 12 12 16 14" />
+            </svg>
+            <select id="refreshInterval" aria-label="รอบการรีเฟรชอัตโนมัติ">
+              <option value="5000">ทุก 5 วินาที</option>
+              <option value="10000" selected>ทุก 10 วินาที</option>
+              <option value="30000">ทุก 30 วินาที</option>
+              <option value="60000">ทุก 1 นาที</option>
+              <option value="0">หยุดอัตโนมัติ</option>
+            </select>
+          </label>
+
+          <button class="btn btn-primary" id="refreshBtn" type="button" title="ดึงข้อมูลล่าสุดจาก Google Sheets ทันที">
+            <svg class="btn-icon" id="refreshIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8" />
+              <path d="M21 3v5h-5" />
+            </svg>
+            <span>รีเฟรช</span>
+            <span class="countdown-pill" id="countdownPill">10s</span>
+          </button>
+
+          <a
+            class="btn btn-ghost"
+            href="https://docs.google.com/spreadsheets/d/14U-2m2uKBaYq6tI42blFbhf-7ipvjtO06XSEcbVafmQ/edit?gid=0#gid=0"
+            target="_blank"
+            rel="noopener noreferrer"
+            title="เปิดไฟล์ Google Sheets ต้นฉบับ"
+          >
+            <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+              <polyline points="14 2 14 8 20 8" />
+              <line x1="8" y1="13" x2="16" y2="13" />
+              <line x1="8" y1="17" x2="16" y2="17" />
+            </svg>
+            <span class="hide-sm">Google Sheet</span>
+          </a>
+
+          <button class="btn btn-icon-only" id="exportCsvBtn" type="button" title="ดาวน์โหลดข้อมูลเป็นไฟล์ CSV">
+            <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+              <polyline points="7 10 12 15 17 10" />
+              <line x1="12" y1="15" x2="12" y2="3" />
+            </svg>
+          </button>
+
+          <button class="btn btn-icon-only" id="themeToggleBtn" type="button" title="สลับโหมดสว่าง / โหมดมืด">
+            <svg class="btn-icon icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="5" />
+              <line x1="12" y1="1" x2="12" y2="3" />
+              <line x1="12" y1="21" x2="12" y2="23" />
+              <line x1="4.22" y1="4.22" x2="5.64" y2="5.64" />
+              <line x1="18.36" y1="18.36" x2="19.78" y2="19.78" />
+              <line x1="1" y1="12" x2="3" y2="12" />
+              <line x1="21" y1="12" x2="23" y2="12" />
+              <line x1="4.22" y1="19.78" x2="5.64" y2="18.36" />
+              <line x1="18.36" y1="5.64" x2="19.78" y2="4.22" />
+            </svg>
+            <svg class="btn-icon icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+            </svg>
+          </button>
+
+          <button class="btn btn-icon-only" id="fullscreenBtn" type="button" title="แสดงผลเต็มจอ (เหมาะสำหรับจอทีวี/ประชาสัมพันธ์)">
+            <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="15 3 21 3 21 9" />
+              <polyline points="9 21 3 21 3 15" />
+              <line x1="21" y1="3" x2="14" y2="10" />
+              <line x1="3" y1="21" x2="10" y2="14" />
+            </svg>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Error / Reconnecting Banner -->
+    <div class="alert-banner hidden" id="errorBanner" role="alert">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="12" cy="12" r="10" />
+        <line x1="12" y1="8" x2="12" y2="12" />
+        <line x1="12" y1="16" x2="12.01" y2="16" />
+      </svg>
+      <span id="errorMessage">ไม่สามารถเชื่อมต่อข้อมูลจาก Google Sheets ได้ชั่วคราว กำลังลองใหม่...</span>
+    </div>
+
+    <!-- Live Change Feed Banner (appears when live changes are detected) -->
+    <section class="change-feed hidden" id="changeFeed" aria-label="บันทึกการเปลี่ยนแปลงแบบเรียลไทม์">
+      <div class="change-feed-head">
+        <span class="change-feed-badge">
+          <span class="pulse-ring"></span>
+          ตรวจพบข้อมูลเปลี่ยนแปลงล่าสุด
+        </span>
+        <button type="button" class="text-btn" id="clearChangesBtn">ล้างประวัติ</button>
+      </div>
+      <ul class="change-feed-list" id="changeFeedList"></ul>
+    </section>
+
+    <!-- Main Dashboard Grid -->
+    <main class="main-content">
+      <!-- KPI Cards -->
+      <section class="kpi-grid" aria-label="ตัวชี้วัดสรุปภาพรวม">
+        <article class="kpi-card" id="kpiTotalTeachersCard">
+          <div class="kpi-top">
+            <span class="kpi-label">จำนวนครูผู้ปฏิบัติหน้าที่</span>
+            <span class="kpi-icon kpi-icon-indigo">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+                <circle cx="9" cy="7" r="4" />
+                <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
+                <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+              </svg>
+            </span>
+          </div>
+          <div class="kpi-value-row">
+            <strong class="kpi-value" id="kpiTeachers">--</strong>
+            <span class="kpi-unit">คน</span>
+          </div>
+          <div class="kpi-sub" id="kpiTeachersSub">กำลังโหลดข้อมูลจากชีต...</div>
+        </article>
+
+        <article class="kpi-card" id="kpiPerformedCard">
+          <div class="kpi-top">
+            <span class="kpi-label">จำนวนปฏิบัติหน้าที่สะสม</span>
+            <span class="kpi-icon kpi-icon-emerald">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
+                <polyline points="22 4 12 14.01 9 11.01" />
+              </svg>
+            </span>
+          </div>
+          <div class="kpi-value-row">
+            <strong class="kpi-value" id="kpiPerformed">--</strong>
+            <span class="kpi-unit">/ <span id="kpiTotalQuota">--</span> ครั้ง</span>
+            <span class="delta-badge hidden" id="kpiPerformedDelta"></span>
+          </div>
+          <div class="kpi-progress-wrap">
+            <div class="kpi-progress-bar">
+              <div class="kpi-progress-fill" id="kpiOverallProgress" style="width: 0%"></div>
+            </div>
+            <span class="kpi-progress-text" id="kpiRemainingText">คงเหลือ -- ครั้ง</span>
+          </div>
+        </article>
+
+        <article class="kpi-card" id="kpiAvgCard">
+          <div class="kpi-top">
+            <span class="kpi-label">ค่าร้อยละเฉลี่ยภาพรวม</span>
+            <span class="kpi-icon kpi-icon-sky">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <line x1="18" y1="20" x2="18" y2="10" />
+                <line x1="12" y1="20" x2="12" y2="4" />
+                <line x1="6" y1="20" x2="6" y2="14" />
+              </svg>
+            </span>
+          </div>
+          <div class="kpi-value-row">
+            <strong class="kpi-value" id="kpiAvgPercent">--</strong>
+            <span class="kpi-unit">%</span>
+            <span class="delta-badge hidden" id="kpiAvgDelta"></span>
+          </div>
+          <div class="kpi-sub" id="kpiAvgSub">สูงกว่าค่าเฉลี่ย -- คน • ต่ำกว่า -- คน</div>
+        </article>
+
+        <article class="kpi-card" id="kpiMaxMinCard">
+          <div class="kpi-top">
+            <span class="kpi-label">ค่าร้อยละสูงสุด / ต่ำสุด</span>
+            <span class="kpi-icon kpi-icon-amber">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
+              </svg>
+            </span>
+          </div>
+          <div class="kpi-value-row">
+            <strong class="kpi-value" id="kpiMaxPercent">--</strong>
+            <span class="kpi-unit">%</span>
+            <span class="kpi-divider">/</span>
+            <span class="kpi-min-value" id="kpiMinPercent">--%</span>
+          </div>
+          <div class="kpi-sub" id="kpiMaxNames">สูงสุด: --</div>
+        </article>
+      </section>
+
+      <!-- Charts Row -->
+      <section class="charts-grid" aria-label="แผนภูมิแสดงผลการปฏิบัติหน้าที่">
+        <article class="panel panel-bar">
+          <div class="panel-header">
+            <div>
+              <h2>เปรียบเทียบค่าร้อยละการปฏิบัติหน้าที่รายบุคคล</h2>
+              <p class="panel-subtitle">เส้นประแสดงค่าเฉลี่ยภาพรวม • ชี้ที่แท่งกราฟเพื่อดูรายละเอียด</p>
+            </div>
+            <div class="segmented" role="group" aria-label="การเรียงลำดับกราฟ">
+              <button type="button" class="seg-btn active" data-chart-sort="desc">มาก → น้อย</button>
+              <button type="button" class="seg-btn" data-chart-sort="sheet">ลำดับในชีต</button>
+            </div>
+          </div>
+          <div class="chart-legend-inline">
+            <span class="legend-item"><i class="dot dot-high"></i>สูงกว่าค่าเฉลี่ย</span>
+            <span class="legend-item"><i class="dot dot-mid"></i>ใกล้เคียงค่าเฉลี่ย</span>
+            <span class="legend-item"><i class="dot dot-low"></i>ต่ำกว่าค่าเฉลี่ย</span>
+            <span class="legend-item"><i class="dash-line"></i>ค่าเฉลี่ย (<span id="legendAvgVal">--%</span>)</span>
+          </div>
+          <div class="chart-box chart-box-bar">
+            <canvas id="barChart"></canvas>
+          </div>
+        </article>
+
+        <article class="panel panel-side">
+          <div class="panel-header">
+            <div>
+              <h2>สัดส่วนการปฏิบัติหน้าที่รวม</h2>
+              <p class="panel-subtitle">ปฏิบัติแล้วเทียบกับจำนวนเต็มทั้งภาคเรียน</p>
+            </div>
+          </div>
+
+          <div class="donut-wrap">
+            <div class="chart-box chart-box-donut">
+              <canvas id="donutChart"></canvas>
+              <div class="donut-center">
+                <span class="donut-pct" id="donutCenterPct">--%</span>
+                <span class="donut-lbl">ความก้าวหน้ารวม</span>
+              </div>
+            </div>
+            <div class="donut-stats">
+              <div class="donut-stat-item">
+                <span class="donut-stat-dot dot-emerald"></span>
+                <span class="donut-stat-label">ปฏิบัติหน้าที่แล้ว</span>
+                <strong class="donut-stat-val" id="donutDoneVal">-- ครั้ง</strong>
+              </div>
+              <div class="donut-stat-item">
+                <span class="donut-stat-dot dot-slate"></span>
+                <span class="donut-stat-label">คงเหลือตามตาราง</span>
+                <strong class="donut-stat-val" id="donutRemainVal">-- ครั้ง</strong>
+              </div>
+            </div>
+          </div>
+
+          <div class="leaderboard-section">
+            <div class="leaderboard-head">
+              <h3>อันดับผู้ปฏิบัติหน้าที่สูงสุด</h3>
+              <span class="leaderboard-tag">Top Performers</span>
+            </div>
+            <ol class="leaderboard-list" id="leaderboardList">
+              <li class="skeleton-row">กำลังโหลด...</li>
+            </ol>
+          </div>
+        </article>
+      </section>
+
+      <!-- Detailed Table Section -->
+      <section class="panel panel-table" aria-label="ตารางข้อมูลรายบุคคล">
+        <div class="panel-header table-header">
+          <div>
+            <h2>ตารางสรุปผลการปฏิบัติหน้าที่รายบุคคล</h2>
+            <p class="panel-subtitle">ข้อมูลตรงจาก Google Sheets ช่วงเซลล์ <code>I103:L126</code> • แสดง <span id="visibleCount">0</span> จาก <span id="totalCount">0</span> รายการ</p>
+          </div>
+
+          <div class="table-tools">
+            <div class="search-box">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="11" cy="11" r="8" />
+                <line x1="21" y1="21" x2="16.65" y2="16.65" />
+              </svg>
+              <input type="search" id="searchInput" placeholder="ค้นหาชื่อครู..." aria-label="ค้นหาชื่อครู" />
+            </div>
+
+            <div class="filter-pills" role="group" aria-label="ตัวกรองข้อมูล">
+              <button type="button" class="pill active" data-filter="all">ทั้งหมด</button>
+              <button type="button" class="pill" data-filter="above">สูงกว่าเฉลี่ย</button>
+              <button type="button" class="pill" data-filter="below">ต่ำกว่าเฉลี่ย</button>
+              <button type="button" class="pill" data-filter="changed">อัปเดตล่าสุด</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="table-scroll">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th class="col-rank sortable" data-sort="index">
+                  ลำดับ <span class="sort-indicator"></span>
+                </th>
+                <th class="col-name sortable" data-sort="name">
+                  รายชื่อครู <span class="sort-indicator"></span>
+                </th>
+                <th class="col-num sortable" data-sort="total">
+                  จำนวนเต็ม <span class="sort-indicator"></span>
+                </th>
+                <th class="col-num sortable" data-sort="performed">
+                  จำนวนปฏิบัติ <span class="sort-indicator"></span>
+                </th>
+                <th class="col-num sortable" data-sort="remaining">
+                  คงเหลือ <span class="sort-indicator"></span>
+                </th>
+                <th class="col-pct sortable" data-sort="percent">
+                  ค่าร้อยละ <span class="sort-indicator"></span>
+                </th>
+                <th class="col-status">สถานะเทียบเฉลี่ย</th>
+              </tr>
+            </thead>
+            <tbody id="tableBody">
+              <tr>
+                <td colspan="7" class="empty-cell">กำลังดึงข้อมูลจาก Google Sheets...</td>
+              </tr>
+            </tbody>
+            <tfoot id="tableFoot" class="hidden">
+              <tr>
+                <td colspan="2"><strong>รวม / ค่าเฉลี่ยทั้งหมด</strong></td>
+                <td class="num-cell"><strong id="footTotal">--</strong></td>
+                <td class="num-cell"><strong id="footPerformed">--</strong></td>
+                <td class="num-cell"><strong id="footRemaining">--</strong></td>
+                <td class="pct-cell"><strong id="footPercent">--%</strong></td>
+                <td></td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+      </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+      <span>แหล่งข้อมูล: Google Sheets (GID 0 • ช่วง I103:L126)</span>
+      <span id="syncStats">ซิงค์สำเร็จ: 0 ครั้ง</span>
+    </footer>
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div class="toast-container" id="toastContainer" aria-live="polite"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
