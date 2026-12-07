@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>รายงานผลการปฏิบัติหน้าที่เวรประจำวัน | Real-Time Dashboard</title>
+  <title>รายงานผลการปฏิบัติหน้าที่เวรประจำวัน | โรงเรียนเทพอุดมวิทยา สพม.สุรินทร์</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
@@ -25,13 +25,9 @@
           </svg>
         </div>
         <div class="brand-text">
-          <div class="brand-title-row">
-            <h1>รายงานผลการปฏิบัติหน้าที่เวรประจำวัน</h1>
-            <span class="range-badge" title="ช่วงเซลล์ที่เชื่อมต่อจาก Google Sheets">I103:L126</span>
-          </div>
-          <p class="brand-subtitle">
-            ภาคเรียนที่ 2 ปีการศึกษา 2569 • อัปเดตข้อมูลแบบเรียลไทม์จาก Google Sheets
-          </p>
+          <h1>รายงานผลการปฏิบัติหน้าที่เวรประจำวัน</h1>
+          <p class="brand-school">โรงเรียนเทพอุดมวิทยา สพม.สุรินทร์</p>
+          <p class="brand-term">ภาคเรียนที่ 2 ปีการศึกษา 2569</p>
         </div>
       </div>
 
@@ -67,22 +63,6 @@
             <span>รีเฟรช</span>
             <span class="countdown-pill" id="countdownPill">10s</span>
           </button>
-
-          <a
-            class="btn btn-ghost"
-            href="https://docs.google.com/spreadsheets/d/14U-2m2uKBaYq6tI42blFbhf-7ipvjtO06XSEcbVafmQ/edit?gid=0#gid=0"
-            target="_blank"
-            rel="noopener noreferrer"
-            title="เปิดไฟล์ Google Sheets ต้นฉบับ"
-          >
-            <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
-              <polyline points="14 2 14 8 20 8" />
-              <line x1="8" y1="13" x2="16" y2="13" />
-              <line x1="8" y1="17" x2="16" y2="17" />
-            </svg>
-            <span class="hide-sm">Google Sheet</span>
-          </a>
 
           <button class="btn btn-icon-only" id="exportCsvBtn" type="button" title="ดาวน์โหลดข้อมูลเป็นไฟล์ CSV">
             <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -366,7 +346,7 @@
 
     <!-- Footer -->
     <footer class="footer">
-      <span>แหล่งข้อมูล: Google Sheets (GID 0 • ช่วง I103:L126)</span>
+      <span class="footer-org">งานกิจการนักเรียน โรงเรียนเทพอุดมวิทยา</span>
       <span id="syncStats">ซิงค์สำเร็จ: 0 ครั้ง</span>
     </footer>
   </div>
