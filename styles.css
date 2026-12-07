@@ -144,9 +144,9 @@ body {
 }
 
 .brand-icon {
-  width: 52px;
-  height: 52px;
-  border-radius: 14px;
+  width: 46px;
+  height: 46px;
+  border-radius: 13px;
   background: linear-gradient(135deg, #059669, #0284c7);
   color: #ffffff;
   display: grid;
@@ -156,29 +156,21 @@ body {
 }
 
 .brand-icon svg {
-  width: 26px;
-  height: 26px;
+  width: 24px;
+  height: 24px;
 }
 
 .brand-text h1 {
   margin: 0;
-  font-size: 1.24rem;
+  font-size: 1.18rem;
   font-weight: 700;
   letter-spacing: -0.01em;
-  line-height: 1.25;
-}
-
-.brand-school {
-  margin: 2px 0 0;
-  font-size: 0.92rem;
-  font-weight: 600;
-  color: var(--text-secondary);
   line-height: 1.3;
 }
 
 .brand-term {
-  margin: 1px 0 0;
-  font-size: 0.82rem;
+  margin: 3px 0 0;
+  font-size: 0.86rem;
   font-weight: 500;
   color: var(--text-muted);
   line-height: 1.3;
